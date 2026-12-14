@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Geographical Interactive Map</title>
 <meta name="robots" content="noindex">
 <style>
@@ -79,28 +79,46 @@ button.photo{display:block;width:100%;padding:0;background:#dde1e8}
 .sum.quad th,.sum.quad td{padding:5px 7px}.sum.quad td+td{white-space:nowrap}.sum.quad td:first-child{line-height:1.25}
 @media (min-width:720px){.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,36%,350px);gap:14px;align-items:start}.side .sum:first-child{margin-top:0}}
 .stage{container-type:inline-size}
-@container (max-width:699px){aside{position:static;width:100%;display:none;box-shadow:none;transform:none;visibility:visible}aside.open{display:block}.compass{width:62px;height:62px;top:6px;right:6px}}
+@media (max-width:719px){aside{position:static;width:100%;display:none;box-shadow:none;transform:none;visibility:visible}aside.open{display:block}.compass{width:62px;height:62px;top:6px;right:6px}}
 @media (min-width:720px) and (max-width:1000px){.sum th,.sum td,.sum.quad th,.sum.quad td{padding:5px 4px;font-size:12px}.sum i{margin-right:4px}}
+
+/* The drawing fills its column exactly, and the tables stretch to the same height. */
+#map{width:100%;height:auto;aspect-ratio:890/1292;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#map.zoomed{touch-action:none}
+.zoomer{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zoomer button{width:40px;height:40px;padding:0;font-size:22px;line-height:1;opacity:.9}
+main,header{max-width:none}
+@media (min-width:720px){
+ .layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:stretch}
+ .side{display:flex;flex-direction:column;gap:10px}
+ .side .sum{max-width:none;margin:0;flex:1;font-size:15px}
+}
+@media (max-width:719px){.side .sum{max-width:none}}
+@media (min-width:720px){aside{width:min(360px,62%)}}
+#map.dim~.zoomer{display:none}
+.embed body{background:#eef0f3}
+.embed header{padding:8px 8px 6px}
+.embed main{padding:0 8px 8px}
 </style></head><body>
 <header>
 <h1>Geographical Interactive Map</h1>
 <p>Tap one of the three marked red plots: Northeast, Central or Southeast. Plot colours on this drawing are illustrative.</p>
 </header>
 <main class="layout"><div class="stage">
-<svg id="map" viewBox="90 20 910 1310" preserveAspectRatio="xMidYMid meet" aria-label="Map of the cemetery, north at the top">
+<svg id="map" viewBox="95 30 890 1292" preserveAspectRatio="xMidYMid meet" aria-label="Map of the cemetery, north at the top">
  <polygon points="150,95 205,66 975,38 973,175 830,1150 780,1295 105,1315 103,1240 110,665 0,650 0,625 185,630" fill="#e2e5ec"/>
  <path d="M790,714 785,712 734,709 728,706 671,699 670,704 634,701 624,703 603,699 553,696 544,701 540,713 530,782 524,783 460,1228 494,1233 497,1217 564,1226 567,1215 585,1214 586,1212 668,1223 669,1211 671,1209 687,1209 698,1206 702,1196 715,1121 736,1122 776,837 780,826 781,807 789,761 790,744 788,743 788,737 792,723ZM223,676 205,826 210,827 209,846 207,850 201,850 197,879 205,881 200,941 189,941 184,981 196,982 198,984 197,1005 180,1005 175,1049 193,1051 195,1053 194,1073 196,1074 194,1096 189,1097 181,1150 176,1195 179,1196 176,1224 287,1238 288,1234 345,1241 349,1241 351,1229 387,1233 389,1223 412,1221 419,1213 422,1203 446,1045 451,1027 463,927 467,917 501,699 497,693 462,690 456,694 451,708 429,853 425,862 419,868 412,871 397,869 421,685 362,679 361,683 271,677 262,677 261,680 257,680 256,676 254,680ZM354,743 355,752 352,776 347,777 348,748 350,743ZM571,115 515,109 514,123 512,125 501,124 501,111 441,110 440,115 378,114 378,124 373,126 303,127 302,121 238,120 236,197 248,198 246,246 234,247 232,366 227,367 225,483 220,484 218,625 228,625 232,632 242,634 499,650 505,648 508,644 575,129 570,126ZM912,104 819,109 819,99 751,90 747,113 680,118 680,102 618,99 614,174 611,175 597,291 595,292 593,321 569,505 567,510 563,510 558,556 561,567 551,638 551,651 554,654 779,671 796,670 800,668 801,664 804,664 822,581 847,583 860,496 843,494 842,488 848,464 882,265 913,112ZM975,41 713,53 341,75 203,77 172,629 176,630 185,626 187,613 210,126 222,102 229,95 256,87 403,83 574,84 634,81 741,71 923,63 938,69 949,81 952,88 954,118 923,269 890,464 822,776 744,1198 734,1229 718,1244 695,1250 190,1274 172,1273 156,1264 154,1261 154,1246 140,1244 139,1238 146,1232 159,923 182,677 178,672 156,670 149,674 147,689 147,721 144,737 145,762 140,789 110,1216 110,1241 108,1245 105,1304 108,1307 626,1293 686,1289 716,1284 734,1275 753,1262 767,1247 774,1235 781,1207 789,1139 878,697 925,451 970,174Z" fill="#a9eac2" fill-rule="evenodd"/>
  <path d="M149,690L181,690L174,790L142,790ZM108,1220L151,1220L156,1262L106,1285Z" fill="#a9eac2"/>
- <g id="blocks"></g><g id="spots"></g>
+ <g id="blocks"></g><g id="compass" transform="translate(461 614) scale(1.15)" pointer-events="none" aria-label="Compass: north up, south down, east right, west left">
+  <circle cx="50" cy="50" r="48" fill="#fff" fill-opacity=".92" stroke="#1f2933" stroke-opacity=".18"/>
+  <path d="M50 22 58 50H42Z" fill="#c22a25"/><path d="M50 78 58 50H42Z" fill="#52606d"/>
+  <path d="M22 50 50 45V55ZM78 50 50 45V55Z" fill="#9aa5b1"/>
+  <g font-family="system-ui" font-weight="700" font-size="17" text-anchor="middle" fill="#1f2933">
+   <text x="50" y="19" fill="#c22a25">N</text><text x="50" y="94">S</text><text x="88" y="56">E</text><text x="12" y="56">W</text></g></g><g id="spots"></g>
 </svg>
 <button class="back" id="back">&#8592; Whole map</button>
-<svg class="compass" viewBox="0 0 100 100" aria-label="Compass: north up, south down, east right, west left">
- <circle cx="50" cy="50" r="48" fill="#fff"/>
- <path d="M50 22 58 50H42Z" fill="#c22a25"/><path d="M50 78 58 50H42Z" fill="#52606d"/>
- <path d="M22 50 50 45V55ZM78 50 50 45V55Z" fill="#9aa5b1"/>
- <g font-family="system-ui" font-weight="700" font-size="16" text-anchor="middle" fill="#1f2933">
-  <text x="50" y="19" fill="#c22a25">N</text><text x="50" y="94">S</text><text x="88" y="56">E</text><text x="12" y="56">W</text></g>
-</svg>
+<div class="zoomer"><button type="button" data-zoom="0.66" aria-label="Zoom in">+</button><button type="button" data-zoom="1.5" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="0" aria-label="Show whole map">&#8634;</button></div>
+
 <aside id="panel" aria-live="polite"></aside>
 </div>
 <section class="side" aria-label="Plot summaries"><table class="sum"><caption>Plot status summary</caption>
@@ -120,14 +138,14 @@ const info=[
  ['Central Section','Plots next to the main crossing of the two inner paths.','Center'],
  ['Southeast Section','Rows along the south-eastern walkway.','SE']];
 const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map'),panel=document.getElementById('panel'),back=document.getElementById('back');
-const HOME=[90,20,910,1310];let view=HOME.slice(),raf,current=null;
+const HOME=[95,30,890,1292];let view=HOME.slice(),raf,current=null;
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const shapes=D.blocks.map(b=>el('polygon',{points:b.p,class:'blk '+b.s},document.getElementById('blocks')));
 D.spots.forEach((i,n)=>{const b=D.blocks[i],g=el('g',{class:'spot',tabindex:0,role:'button','aria-label':'Open '+info[n][0]},document.getElementById('spots'));
  el('circle',{cx:b.c[0],cy:b.c[1],r:14,class:'ring'},g);el('circle',{cx:b.c[0],cy:b.c[1],r:46,fill:'transparent'},g);
  el('polygon',{points:b.p},g);el('text',{x:b.c[0],y:b.c[1]-52,class:'tag'},g).textContent=info[n][2];
  g.onclick=()=>open(n);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n)}}});
-function fly(to){cancelAnimationFrame(raf);const from=view.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
+function fly(to){cancelAnimationFrame(raf);svg.classList.remove('zoomed');const from=view.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
  (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   view=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',view.join(' '));if(k<1)raf=requestAnimationFrame(step)})(t0)}
 function countUp(node,end){const t0=performance.now();(function s(t){const k=Math.min(1,Math.max(0,(t-t0)/900));node.textContent=Math.round(end*k);if(k<1)requestAnimationFrame(s)})(t0)}
@@ -135,7 +153,7 @@ function open(n){current=n;const c=D.blocks[D.spots[n]].c,R=135,count={r:0,y:0,g
  shapes.forEach((s,i)=>{const d=Math.hypot(D.blocks[i].c[0]-c[0],D.blocks[i].c[1]-c[1]),inside=d<R;s.classList.remove('in');
   if(inside){count[D.blocks[i].s]++;s.getBoundingClientRect();s.style.animationDelay=(.5+d/300)+'s';s.classList.add('in')}});
  svg.classList.add('dim');back.style.display='block';
- const W=340,box=svg.getBoundingClientRect(),wide=box.width>=700,panelPx=wide?360:0,vw=Math.max(200,box.width-panelPx),scale=Math.min(vw/W,box.height/W);
+ const W=340,box=svg.getBoundingClientRect(),wide=innerWidth>=720,panelPx=wide?Math.min(360,box.width*.62):0,vw=Math.max(200,box.width-panelPx),scale=Math.min(vw/W,box.height/W);
  const vbW=box.width/scale,vbH=box.height/scale;
  fly([c[0]-vw/scale/2,c[1]-vbH/2,vbW,vbH]);
  const total=count.r+count.y+count.g;
@@ -171,6 +189,32 @@ fetch('/api/public/counts').then(r=>r.ok?r.json():Promise.reject()).then(({data}
  document.getElementById('quad').innerHTML=rows.map(([l,c,f])=>`<tr>${cell(c,l)}${Q.map(q=>`<td>${sum(data.filter(r=>r.section===q&&f(r)))}</td>`).join('')}</tr>`).join('')+`<tr><td>Total</td>${Q.map(q=>`<td>${sum(data.filter(r=>r.section===q))}</td>`).join('')}</tr>`;
  document.getElementById('src').textContent='Current figures from the plot records.';
 }).catch(()=>{});
+// Zoom and pan only the drawing; the page and the tables never scale.
+(function(){
+ const pts=new Map();let moved=false,start=null;
+ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+ function show(x,y,w,h){w=clamp(w,HOME[2]/6,HOME[2]);
+  if(w>=HOME[2]*.999){view=HOME.slice()}else view=[clamp(x,HOME[0],HOME[0]+HOME[2]-w),clamp(y,HOME[1],Math.max(HOME[1],HOME[1]+HOME[3]-h)),w,h];
+  svg.setAttribute('viewBox',view.join(' '));svg.classList.toggle('zoomed',view[2]<HOME[2]*.99)}
+ function zoom(f,cx,cy){if(current!==null){close();view=HOME.slice()}cancelAnimationFrame(raf);const r=svg.getBoundingClientRect(),kx=(cx-r.left)/r.width,ky=(cy-r.top)/r.height,
+  w=clamp(view[2]*f,HOME[2]/6,HOME[2]),h=w*HOME[3]/HOME[2];show(view[0]+view[2]*kx-w*kx,view[1]+view[3]*ky-h*ky,w,h)}
+ const gap=()=>{const [a,b]=[...pts.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+ svg.addEventListener('pointerdown',e=>{if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});start=pts.size===2?gap():{x:e.clientX,y:e.clientY}});
+ svg.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(pts.size===2){const g=gap();moved=true;zoom(start.d/g.d,g.x,g.y);start=g;return}
+  if(!svg.classList.contains('zoomed'))return;
+  if(!moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<8)return;
+  if(!moved){moved=true;svg.setPointerCapture(e.pointerId)}
+  cancelAnimationFrame(raf);const r=svg.getBoundingClientRect(),k=Math.max(view[2]/r.width,view[3]/r.height);show(view[0]-dx*k,view[1]-dy*k,view[2],view[3])});
+ const up=e=>pts.delete(e.pointerId);
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ // A drag or pinch must not also open a plot.
+ svg.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false}},true);
+ document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{const f=+b.dataset.zoom,r=svg.getBoundingClientRect();
+  if(current!==null){close();if(!f)return;view=HOME.slice()}
+  if(!f){cancelAnimationFrame(raf);show(...HOME);return}
+  zoom(f,r.left+r.width/2,r.top+r.height/2)});
+})();
 back.onclick=close;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(memorial.classList.contains('open'))memorial.querySelector('.x').click();else if(light.classList.contains('open'))light.classList.remove('open');else if(current!==null)close()});
 const light=document.getElementById('light'),memorial=document.getElementById('memorial');
 function enlarge(n){const m=M[n];

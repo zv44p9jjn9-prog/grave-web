@@ -257,4 +257,4 @@
 }
 .map-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .geo-panel { overflow: hidden; margin-bottom: 16px; }
-.geo-panel iframe { display: block; width: 100%; height: 960px; border: 0; }
+.geo-panel iframe { display: block; width: 100%; height: 900px; border: 0; }

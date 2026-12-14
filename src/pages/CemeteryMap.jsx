@@ -24,6 +24,24 @@ const STATUS_CHIPS = [
   ['upcoming', 'Upcoming'],
 ]
 
+// Keeps the map frame exactly as tall as its page, so no empty space is left below it.
+function fitFrame(frame) {
+  if (!frame) return
+  let observer
+  const watch = () => {
+    const page = frame.contentDocument?.body
+    if (!page) return
+    observer?.disconnect()
+    observer = new ResizeObserver(() => { frame.style.height = `${page.offsetHeight}px` })
+    observer.observe(page)
+  }
+  frame.addEventListener('load', watch)
+  return () => {
+    frame.removeEventListener('load', watch)
+    observer?.disconnect()
+  }
+}
+
 export default function CemeteryMap() {
   const navigate = useNavigate()
   const [graves, setGraves] = useState([])
@@ -115,7 +133,7 @@ export default function CemeteryMap() {
 
       {view === 'geo' ? (
         <section className="panel geo-panel">
-          <iframe title="Geographical Interactive Map" src="/geo-map/?embed=1" />
+          <iframe title="Geographical Interactive Map" src="/geo-map/?embed=1" ref={fitFrame} />
         </section>
       ) : (
       <div className="map-layout">
