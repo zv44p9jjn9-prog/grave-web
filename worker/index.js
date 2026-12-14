@@ -1,4 +1,23 @@
 // Small API for the prototype: sign-in plus table access on Cloudflare D1.
+import schema from '../db/schema.sql'
+import sampleData from '../db/sample-data.sql'
+
+// Creates the tables and demo records the first time the app is used, so there is no SQL to run by hand.
+let ready = false
+async function prepareDatabase(env) {
+  if (ready) return
+  const exists = await env.DB.prepare("select 1 from sqlite_master where name = 'user_management'").first()
+  if (!exists) {
+    const statements = `${schema}\n${sampleData}`
+      .replace(/^\s*--.*$/gm, '')
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    await env.DB.batch(statements.map((s) => env.DB.prepare(s)))
+  }
+  ready = true
+}
+
 const SESSION_SECONDS = 60 * 60 * 24 * 7
 // Kept low so hashing fits the free plan's CPU limit. Raise this for real use.
 const HASH_ROUNDS = 20000
@@ -231,6 +250,7 @@ export default {
     try {
       if (request.method !== 'POST') throw new ApiError('Use POST', 405)
       const body = await request.json().catch(() => ({}))
+      await prepareDatabase(env)
       return Response.json(await handle(pathname, body, request, env))
     } catch (e) {
       if (!(e instanceof ApiError)) console.error(e)
