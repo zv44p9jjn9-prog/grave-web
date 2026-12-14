@@ -8,9 +8,6 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "db:local": "wrangler d1 execute grave-db --local --file=db/schema.sql",
-    "db:remote": "wrangler d1 execute grave-db --remote --file=db/schema.sql",
-    "db:sample": "wrangler d1 execute grave-db --remote --file=db/sample-data.sql",
     "api": "wrangler dev",
     "deploy": "vite build && wrangler deploy"
   },

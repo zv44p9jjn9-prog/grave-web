@@ -9,5 +9,6 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "d1_databases": [{ "binding": "DB", "database_name": "grave-db", "database_id": "f0155b8c-88dd-45f1-b49f-5f0a86e5647f" }]
+  // No database name or ID here: each Cloudflare account creates or keeps its own database.
+  "d1_databases": [{ "binding": "DB" }]
 }
