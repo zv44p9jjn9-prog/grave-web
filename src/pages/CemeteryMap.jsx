@@ -34,6 +34,7 @@ export default function CemeteryMap() {
   const [editMode, setEditMode] = useState(false)
   const [coords, setCoords] = useState({ latitude: '', longitude: '' })
   const [message, setMessage] = useState('')
+  const [view, setView] = useState('geo')
 
   const load = async () => {
     const { data, error } = await db
@@ -90,8 +91,10 @@ export default function CemeteryMap() {
   return (
     <>
       <PageHead
-        title="Interactive cemetery map"
-        description="Pan, zoom, and search the grounds. Turn on layout editing to set plot coordinates — changes save to the plot record."
+        title="Cemetery map"
+        description={view === 'geo'
+          ? 'Tap a marked red plot to see its photo, then enlarge the photo for its QR code.'
+          : 'Pan, zoom, and search the plot records. Turn on layout editing to set plot coordinates.'}
       >
         <Link className="btn" to="/qr">
           <MdOutlinePrint /> Print labels
@@ -101,6 +104,20 @@ export default function CemeteryMap() {
         </Link>
       </PageHead>
 
+      <div className="map-tabs" role="tablist" aria-label="Map type">
+        {[['geo', 'Geographical Interactive Map'], ['status', 'Status Section Map']].map(([key, label]) => (
+          <button type="button" role="tab" key={key} aria-selected={view === key}
+            className={`btn ${view === key ? 'btn-primary' : ''}`} onClick={() => setView(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'geo' ? (
+        <section className="panel geo-panel">
+          <iframe title="Geographical Interactive Map" src="/geo-map/?embed=1" />
+        </section>
+      ) : (
       <div className="map-layout">
         <section className="panel map-panel">
           <div className="map-toolbar">
@@ -257,6 +274,7 @@ export default function CemeteryMap() {
           </dl>
         </aside>
       </div>
+      )}
     </>
   )
 }

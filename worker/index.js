@@ -303,6 +303,14 @@ export default {
     const { pathname } = new URL(request.url)
     if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
     try {
+      // Plot totals only (no names), for the public Geographical Interactive Map.
+      if (pathname === '/api/public/counts' && request.method === 'GET') {
+        await prepareDatabase(env)
+        const { results } = await env.DB.prepare(
+          'select section, status, reserve_type, count(*) as n from grave_management group by 1, 2, 3'
+        ).all()
+        return Response.json({ data: results })
+      }
       if (request.method !== 'POST') throw new ApiError('Use POST', 405)
       const body = await request.json().catch(() => ({}))
       await prepareDatabase(env)

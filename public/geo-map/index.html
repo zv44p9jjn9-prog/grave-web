@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geographical Interactive Map</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:#eef0f3;color:#1f2933}
+header{padding:14px 16px 8px;max-width:1240px;margin:auto}
+h1{font-size:20px;margin:0 0 4px}
+p{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid #0002}
+main{max-width:1240px;margin:auto;padding:0 16px 24px}
+.stage{position:relative;overflow:hidden;border-radius:14px;background:#f8f7f7;box-shadow:0 2px 14px #0001}
+#map{display:block;width:100%;height:min(78vh,900px)}
+.blk{stroke:#fff;stroke-width:1.2;transition:opacity .5s,filter .5s}
+.g{fill:#b6bbc6}.r{fill:#e0524d}.y{fill:#f4c430}
+.dim .blk:not(.in){opacity:.25}
+.in{animation:pop .5s ease both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.spot{cursor:pointer;outline:none}
+.spot polygon{fill:#e0524d;stroke:#7d1512;stroke-width:3}
+.spot:hover polygon,.spot:focus-visible polygon{fill:#b92722}
+.ring{fill:none;stroke:#c22a25;stroke-width:4;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{r:14px;opacity:1}100%{r:52px;opacity:0}}
+.tag{font:700 22px system-ui;fill:#7d1512;stroke:#fff;stroke-width:5;paint-order:stroke;text-anchor:middle}
+.compass{position:absolute;top:10px;right:10px;width:86px;height:86px;filter:drop-shadow(0 2px 6px #0003);pointer-events:none}
+.back{position:absolute;left:10px;top:10px;display:none}
+button{font:inherit;border:0;border-radius:8px;background:#1f2933;color:#fff;padding:9px 14px;cursor:pointer}
+aside{position:absolute;right:0;top:0;bottom:0;width:min(360px,100%);background:#fff;box-shadow:-6px 0 22px #0002;padding:16px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility .55s}
+aside.open{transform:none;visibility:visible}
+aside h2{margin:2px 0 6px;font-size:18px}
+.photo{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(45deg,#e6e9ee 0 14px,#dde1e8 14px 28px);display:grid;place-items:center;text-align:center;color:#52606d;margin:10px 0;cursor:pointer}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:ken 9s ease-out both}
+@keyframes ken{from{transform:scale(1.18)}to{transform:scale(1)}}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:10px 0;font-size:14px}
+.bar{grid-column:1/-1;height:9px;background:#eef0f3;border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;transition:width .9s ease .2s}
+.note{font-size:12px;color:#616e7c}
+aside>*{opacity:0;transform:translateY(14px)}
+aside.open>*{animation:rise .5s ease forwards}
+aside.open>*:nth-child(2){animation-delay:.1s}aside.open>*:nth-child(3){animation-delay:.2s}
+aside.open>*:nth-child(4){animation-delay:.3s}aside.open>*:nth-child(5){animation-delay:.4s}aside.open>*:nth-child(n+6){animation-delay:.5s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (max-width:700px){
+ #map{height:66vh}
+ .compass{width:66px;height:66px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}aside>*{opacity:1;transform:none}.ring{display:none}}
+
+.photo span.hint{position:absolute;left:8px;bottom:8px;background:#000a;color:#fff;border-radius:6px;padding:4px 9px;font-size:12px}
+button.photo{display:block;width:100%;padding:0;background:#dde1e8}
+.embed header h1{display:none}
+.sheet{position:fixed;inset:0;z-index:10;display:none;overflow:auto;padding:60px 16px 24px}
+.sheet.open{display:block;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0}}
+.sheet>.x{position:fixed;right:14px;top:12px;z-index:2}
+#light{background:#0b0f14f2;color:#fff}
+.wrap{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center}
+.zoom{flex:3 1 320px;max-height:82vh;overflow:hidden;border-radius:12px;cursor:zoom-in;touch-action:none;display:flex;justify-content:center}
+.zoom img{display:block;max-width:100%;max-height:82vh;transition:transform .35s;animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
+.zoom.big{cursor:zoom-out}.zoom.big img{transform:scale(2.5);animation:none}
+@keyframes grow{from{transform:scale(.35);opacity:0}}
+.qr{flex:1 1 220px;max-width:280px;background:#fff;color:#1f2933;border-radius:14px;padding:14px;text-align:center;animation:slide .5s .35s ease both}
+.qr img{width:100%;image-rendering:pixelated}
+@keyframes slide{from{opacity:0;transform:translateY(30px)}}
+#memorial{background:#f6f4ef;z-index:11}
+.card{max-width:560px;margin:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 24px #0002}
+.card img{width:100%;border-radius:10px}
+.card h2{margin:12px 0 2px}.card h3{margin:16px 0 4px;font-size:15px}
+.sum{width:100%;max-width:520px;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px;margin-top:8px;box-shadow:0 1px 6px #0001}
+.sum caption{text-align:left;font-weight:700;padding:2px 0 4px}
+.sum th,.sum td{padding:5px 10px;border-bottom:1px solid #eef0f3;text-align:right;font-variant-numeric:tabular-nums}
+.sum th:first-child,.sum td:first-child{text-align:left}
+.sum i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-2px;border:1px solid #0002}
+.sum tr:last-child td{font-weight:700;border:0}
+.side{min-width:0}.side .sum{margin:14px 0 0}.side .note{margin:6px 0 0}
+.sum.quad th,.sum.quad td{padding:5px 7px}.sum.quad td+td{white-space:nowrap}.sum.quad td:first-child{line-height:1.25}
+@media (min-width:720px){.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,36%,350px);gap:14px;align-items:start}.side .sum:first-child{margin-top:0}}
+.stage{container-type:inline-size}
+@container (max-width:699px){aside{position:static;width:100%;display:none;box-shadow:none;transform:none;visibility:visible}aside.open{display:block}.compass{width:62px;height:62px;top:6px;right:6px}}
+@media (min-width:720px) and (max-width:1000px){.sum th,.sum td,.sum.quad th,.sum.quad td{padding:5px 4px;font-size:12px}.sum i{margin-right:4px}}
+</style></head><body>
+<header>
+<h1>Geographical Interactive Map</h1>
+<p>Tap one of the three marked red plots: Northeast, Central or Southeast. Plot colours on this drawing are illustrative.</p>
+</header>
+<main class="layout"><div class="stage">
+<svg id="map" viewBox="90 20 910 1310" preserveAspectRatio="xMidYMid meet" aria-label="Map of the cemetery, north at the top">
+ <polygon points="150,95 205,66 975,38 973,175 830,1150 780,1295 105,1315 103,1240 110,665 0,650 0,625 185,630" fill="#e2e5ec"/>
+ <path d="M790,714 785,712 734,709 728,706 671,699 670,704 634,701 624,703 603,699 553,696 544,701 540,713 530,782 524,783 460,1228 494,1233 497,1217 564,1226 567,1215 585,1214 586,1212 668,1223 669,1211 671,1209 687,1209 698,1206 702,1196 715,1121 736,1122 776,837 780,826 781,807 789,761 790,744 788,743 788,737 792,723ZM223,676 205,826 210,827 209,846 207,850 201,850 197,879 205,881 200,941 189,941 184,981 196,982 198,984 197,1005 180,1005 175,1049 193,1051 195,1053 194,1073 196,1074 194,1096 189,1097 181,1150 176,1195 179,1196 176,1224 287,1238 288,1234 345,1241 349,1241 351,1229 387,1233 389,1223 412,1221 419,1213 422,1203 446,1045 451,1027 463,927 467,917 501,699 497,693 462,690 456,694 451,708 429,853 425,862 419,868 412,871 397,869 421,685 362,679 361,683 271,677 262,677 261,680 257,680 256,676 254,680ZM354,743 355,752 352,776 347,777 348,748 350,743ZM571,115 515,109 514,123 512,125 501,124 501,111 441,110 440,115 378,114 378,124 373,126 303,127 302,121 238,120 236,197 248,198 246,246 234,247 232,366 227,367 225,483 220,484 218,625 228,625 232,632 242,634 499,650 505,648 508,644 575,129 570,126ZM912,104 819,109 819,99 751,90 747,113 680,118 680,102 618,99 614,174 611,175 597,291 595,292 593,321 569,505 567,510 563,510 558,556 561,567 551,638 551,651 554,654 779,671 796,670 800,668 801,664 804,664 822,581 847,583 860,496 843,494 842,488 848,464 882,265 913,112ZM975,41 713,53 341,75 203,77 172,629 176,630 185,626 187,613 210,126 222,102 229,95 256,87 403,83 574,84 634,81 741,71 923,63 938,69 949,81 952,88 954,118 923,269 890,464 822,776 744,1198 734,1229 718,1244 695,1250 190,1274 172,1273 156,1264 154,1261 154,1246 140,1244 139,1238 146,1232 159,923 182,677 178,672 156,670 149,674 147,689 147,721 144,737 145,762 140,789 110,1216 110,1241 108,1245 105,1304 108,1307 626,1293 686,1289 716,1284 734,1275 753,1262 767,1247 774,1235 781,1207 789,1139 878,697 925,451 970,174Z" fill="#a9eac2" fill-rule="evenodd"/>
+ <path d="M149,690L181,690L174,790L142,790ZM108,1220L151,1220L156,1262L106,1285Z" fill="#a9eac2"/>
+ <g id="blocks"></g><g id="spots"></g>
+</svg>
+<button class="back" id="back">&#8592; Whole map</button>
+<svg class="compass" viewBox="0 0 100 100" aria-label="Compass: north up, south down, east right, west left">
+ <circle cx="50" cy="50" r="48" fill="#fff"/>
+ <path d="M50 22 58 50H42Z" fill="#c22a25"/><path d="M50 78 58 50H42Z" fill="#52606d"/>
+ <path d="M22 50 50 45V55ZM78 50 50 45V55Z" fill="#9aa5b1"/>
+ <g font-family="system-ui" font-weight="700" font-size="16" text-anchor="middle" fill="#1f2933">
+  <text x="50" y="19" fill="#c22a25">N</text><text x="50" y="94">S</text><text x="88" y="56">E</text><text x="12" y="56">W</text></g>
+</svg>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+<section class="side" aria-label="Plot summaries"><table class="sum"><caption>Plot status summary</caption>
+<thead><tr><th scope="col">Status</th><th scope="col">Plots</th><th scope="col">Share</th></tr></thead>
+<tbody id="sum"></tbody></table>
+<p class="note" id="src">Sample figures.</p><table class="sum quad"><caption>Summary by quadrant</caption>
+<thead><tr><th scope="col">Status</th><th scope="col">NW</th><th scope="col">NE</th><th scope="col">SW</th><th scope="col">SE</th></tr></thead>
+<tbody id="quad"></tbody></table>
+<p class="note">The two inner paths divide the quadrants.</p></section></main>
+<div class="sheet" id="light" role="dialog" aria-modal="true" aria-label="Enlarged photo and QR code"></div>
+<div class="sheet" id="memorial" role="dialog" aria-modal="true" aria-label="Memorial page"></div>
+<script>
+const M=[{"code": "location01", "kind": "niche", "alt": "Marble niche plaque with white flowers and a candle", "img": "location01.jpg", "qr": "qr-location01.png"}, {"code": "location02", "kind": "markers", "alt": "Two flat grave markers with flowers and candles", "img": "location02.jpg", "qr": "qr-location02.png"}, {"code": "location03", "kind": "mausoleum", "alt": "Marble mausoleum with an arched entrance", "img": "location03.jpg", "qr": "qr-location03.png"}];
+const D={"blocks":[{"p":"751,90 741,162 776,166 786,94","c":[764,128],"s":"r"},{"p":"787,95 783,127 815,131 819,99","c":[801,113],"s":"r"},{"p":"618,99 616,142 678,145 680,102","c":[648,122],"s":"g"},{"p":"515,109 509,169 565,175 571,115","c":[540,142],"s":"g"},{"p":"441,110 439,200 500,201 501,111","c":[470,156],"s":"r"},{"p":"378,114 378,142 439,142 439,115","c":[408,128],"s":"r"},{"p":"238,120 237,165 269,166 269,120","c":[253,143],"s":"g"},{"p":"271,120 270,166 301,166 302,121","c":[286,143],"s":"g"},{"p":"782,129 779,156 811,160 814,133","c":[796,144],"s":"g"},{"p":"816,130 813,157 842,161 846,135","c":[829,146],"s":"r"},{"p":"615,143 614,178 675,182 677,147","c":[645,162],"s":"y"},{"p":"378,144 377,175 438,177 438,145","c":[408,160],"s":"y"},{"p":"779,157 775,182 807,186 810,162","c":[793,172],"s":"y"},{"p":"813,159 809,185 839,189 842,162","c":[826,174],"s":"y"},{"p":"741,164 739,183 773,187 775,168","c":[757,176],"s":"r"},{"p":"237,167 236,197 268,198 268,167","c":[252,182],"s":"y"},{"p":"270,168 269,221 300,222 301,168","c":[285,195],"s":"g"},{"p":"519,172 515,207 561,211 564,176","c":[540,192],"s":"r"},{"p":"377,177 377,199 395,199 395,178","c":[386,188],"s":"g"},{"p":"688,178 684,205 706,207 709,180","c":[697,193],"s":"y"},{"p":"613,180 609,241 669,244 672,206 646,205 646,182","c":[638,216],"s":"y"},{"p":"711,181 708,208 733,211 736,184","c":[722,196],"s":"y"},{"p":"738,184 735,212 769,216 772,189","c":[753,200],"s":"g"},{"p":"775,184 771,215 803,219 806,188","c":[789,202],"s":"y"},{"p":"809,187 805,214 835,218 838,191","c":[822,203],"s":"y"},{"p":"302,200 301,287 326,288 327,201","c":[314,244],"s":"r"},{"p":"368,201 367,259 408,259 409,201","c":[388,230],"s":"r"},{"p":"410,201 410,259 437,260 438,202","c":[424,230],"s":"g"},{"p":"473,203 471,260 497,261 499,203","c":[485,232],"s":"g"},{"p":"515,209 511,241 550,245 553,212","c":[532,227],"s":"g"},{"p":"705,210 696,273 724,276 733,213","c":[714,243],"s":"y"},{"p":"735,214 731,240 765,245 769,218","c":[750,229],"s":"g"},{"p":"805,216 798,271 827,275 834,220","c":[816,246],"s":"y"},{"p":"771,217 768,242 799,245 802,221","c":[785,231],"s":"r"},{"p":"680,218 673,269 695,272 701,221","c":[687,245],"s":"r"},{"p":"510,244 508,264 548,268 549,246","c":[529,256],"s":"r"},{"p":"767,243 763,273 795,276 799,247","c":[781,260],"s":"r"},{"p":"234,247 233,286 267,287 267,248","c":[250,267],"s":"r"},{"p":"329,247 328,311 365,312 366,248","c":[347,280],"s":"y"},{"p":"673,271 665,327 686,330 694,274","c":[680,300],"s":"g"},{"p":"696,275 690,318 718,321 724,278","c":[707,298],"s":"y"},{"p":"233,288 232,341 293,342 294,289","c":[263,315],"s":"g"},{"p":"367,289 365,404 429,405 431,290","c":[398,347],"s":"g"},{"p":"595,292 593,320 654,323 655,295","c":[624,308],"s":"y"},{"p":"724,299 721,327 754,331 757,304","c":[739,315],"s":"g"},{"p":"507,303 505,347 535,348 537,305","c":[521,326],"s":"y"},{"p":"759,304 758,326 788,329 790,308","c":[774,317],"s":"y"},{"p":"689,320 681,382 709,386 718,323","c":[699,353],"s":"g"},{"p":"618,323 615,378 642,380 645,324","c":[630,351],"s":"y"},{"p":"756,327 751,364 784,369 789,331","c":[770,348],"s":"g"},{"p":"665,329 658,379 679,382 686,332","c":[672,356],"s":"r"},{"p":"721,329 714,385 746,389 753,333","c":[734,359],"s":"y"},{"p":"791,331 784,386 821,391 827,336","c":[806,361],"s":"r"},{"p":"324,341 324,374 358,374 358,341","c":[341,358],"s":"g"},{"p":"232,343 232,365 284,367 284,344","c":[258,355],"s":"g"},{"p":"505,349 503,390 532,391 535,350","c":[519,370],"s":"y"},{"p":"750,366 748,389 781,394 783,370","c":[766,380],"s":"g"},{"p":"227,367 226,425 288,426 289,368","c":[258,396],"s":"y"},{"p":"324,376 322,429 357,430 358,376","c":[340,403],"s":"r"},{"p":"431,380 429,492 453,493 456,380","c":[442,436],"s":"y"},{"p":"717,387 713,427 741,430 745,391","c":[729,409],"s":"y"},{"p":"747,391 739,455 776,460 784,396","c":[762,426],"s":"g"},{"p":"610,395 602,475 633,478 640,397","c":[621,436],"s":"g"},{"p":"642,395 635,478 667,481 675,398","c":[655,438],"s":"g"},{"p":"677,398 669,481 692,484 700,400","c":[685,441],"s":"y"},{"p":"365,405 364,483 415,484 416,407","c":[390,445],"s":"r"},{"p":"226,427 226,448 258,448 258,427","c":[242,438],"s":"y"},{"p":"260,427 259,453 288,454 288,428","c":[274,441],"s":"r"},{"p":"712,428 706,479 734,482 740,432","c":[723,455],"s":"g"},{"p":"226,450 225,459 257,460 257,450","c":[242,455],"s":"r"},{"p":"259,455 259,483 287,484 288,456","c":[273,469],"s":"r"},{"p":"225,461 225,483 257,483 257,461","c":[241,472],"s":"y"},{"p":"455,477 455,503 518,504 519,477","c":[487,490],"s":"y"},{"p":"602,477 597,524 619,526 623,479","c":[610,502],"s":"g"},{"p":"634,480 630,531 662,533 667,483","c":[648,507],"s":"y"},{"p":"705,480 701,512 729,516 733,483","c":[717,498],"s":"y"},{"p":"669,483 666,510 690,512 692,486","c":[679,498],"s":"r"},{"p":"220,484 220,512 287,513 287,486","c":[253,499],"s":"g"},{"p":"356,484 355,546 414,548 415,486","c":[385,516],"s":"g"},{"p":"813,490 809,517 777,514 769,573 847,583 860,496","c":[817,539],"s":"g"},{"p":"429,494 428,555 452,556 453,495","c":[440,525],"s":"r"},{"p":"455,505 454,528 518,529 518,506","c":[486,517],"s":"y"},{"p":"732,507 723,571 752,575 761,510","c":[742,541],"s":"g"},{"p":"563,510 560,536 594,539 595,512","c":[578,524],"s":"g"},{"p":"666,512 664,533 688,536 689,514","c":[677,524],"s":"g"},{"p":"701,514 693,567 722,570 729,517","c":[711,542],"s":"r"},{"p":"597,526 594,565 615,567 619,528","c":[606,546],"s":"r"},{"p":"629,532 622,594 653,598 661,535","c":[641,565],"s":"r"},{"p":"663,535 655,598 679,601 687,538","c":[671,568],"s":"r"},{"p":"560,538 558,561 592,564 594,541","c":[576,551],"s":"g"},{"p":"693,569 689,599 748,606 752,576","c":[720,588],"s":"y"},{"p":"689,600 682,655 732,661 738,607","c":[710,631],"s":"r"},{"p":"218,604 218,625 280,626 281,605","c":[249,615],"s":"y"},{"p":"283,607 282,633 319,634 320,608","c":[301,620],"s":"g"},{"p":"322,608 321,634 355,634 355,608","c":[338,621],"s":"g"},{"p":"357,608 356,634 412,635 412,609","c":[384,622],"s":"g"},{"p":"753,636 751,658 795,665 804,664 806,642","c":[779,651],"s":"y"},{"p":"671,699 667,735 702,739 706,703","c":[686,719],"s":"g"},{"p":"606,700 594,783 628,787 640,705","c":[617,744],"s":"r"},{"p":"708,704 705,731 729,734 733,707","c":[719,719],"s":"r"},{"p":"641,707 630,786 657,789 668,711","c":[649,748],"s":"y"},{"p":"666,736 659,792 693,796 701,741","c":[680,766],"s":"g"},{"p":"739,737 737,762 788,768 790,744","c":[763,753],"s":"r"},{"p":"354,759 347,815 403,822 410,766","c":[378,790],"s":"g"},{"p":"736,763 732,794 783,801 787,770","c":[760,782],"s":"g"},{"p":"524,783 521,809 555,813 558,788","c":[539,798],"s":"y"},{"p":"593,785 585,841 619,846 627,789","c":[606,815],"s":"r"},{"p":"629,788 622,842 648,846 656,791","c":[639,817],"s":"g"},{"p":"208,791 205,826 271,833 274,799","c":[239,812],"s":"g"},{"p":"658,793 646,877 681,882 693,798","c":[670,838],"s":"g"},{"p":"731,795 727,825 779,831 782,802","c":[755,813],"s":"r"},{"p":"276,808 273,837 338,844 341,816","c":[307,826],"s":"r"},{"p":"520,810 515,847 550,851 554,815","c":[535,831],"s":"y"},{"p":"346,817 343,840 400,846 403,824","c":[373,832],"s":"g"},{"p":"556,817 553,840 583,844 586,820","c":[570,830],"s":"g"},{"p":"691,824 688,848 708,850 711,826","c":[700,837],"s":"g"},{"p":"727,826 723,850 774,857 777,833","c":[750,842],"s":"r"},{"p":"232,831 230,852 268,857 270,836","c":[250,844],"s":"y"},{"p":"272,838 270,862 335,870 337,846","c":[304,854],"s":"r"},{"p":"343,842 339,868 340,878 395,884 399,848","c":[369,863],"s":"r"},{"p":"552,842 549,866 579,871 582,846","c":[566,856],"s":"y"},{"p":"585,842 582,866 616,870 619,847","c":[600,856],"s":"y"},{"p":"621,844 614,896 640,900 648,847","c":[631,872],"s":"g"},{"p":"515,849 508,893 543,898 549,853","c":[529,873],"s":"g"},{"p":"687,849 675,932 697,935 709,852","c":[692,892],"s":"y"},{"p":"201,850 197,879 264,887 267,858","c":[232,869],"s":"y"},{"p":"723,851 714,913 765,920 774,859","c":[744,886],"s":"g"},{"p":"269,863 266,883 332,891 334,879 332,871","c":[300,877],"s":"y"},{"p":"581,867 578,895 611,899 615,872","c":[596,883],"s":"y"},{"p":"549,868 544,904 574,908 579,872","c":[562,888],"s":"r"},{"p":"338,879 336,900 392,907 395,886","c":[365,893],"s":"g"},{"p":"645,880 644,901 677,905 680,883","c":[662,892],"s":"y"},{"p":"216,884 214,910 261,915 264,888","c":[239,899],"s":"g"},{"p":"266,885 259,938 325,946 331,893","c":[295,916],"s":"g"},{"p":"508,894 499,954 534,959 542,899","c":[521,927],"s":"r"},{"p":"577,896 567,965 601,969 611,901","c":[589,933],"s":"g"},{"p":"613,898 609,930 636,934 640,901","c":[625,916],"s":"g"},{"p":"335,901 332,931 388,937 391,908","c":[361,919],"s":"g"},{"p":"642,902 638,930 673,935 677,907","c":[658,918],"s":"g"},{"p":"543,906 535,959 566,963 573,910","c":[554,935],"s":"y"},{"p":"233,914 229,944 256,947 260,917","c":[244,930],"s":"y"},{"p":"401,915 395,963 458,970 464,923","c":[429,943],"s":"y"},{"p":"714,915 711,937 762,944 765,922","c":[738,930],"s":"y"},{"p":"331,932 329,959 385,965 388,939","c":[358,949],"s":"g"},{"p":"608,932 604,962 631,966 635,935","c":[620,949],"s":"g"},{"p":"637,932 633,965 668,970 673,937","c":[653,951],"s":"r"},{"p":"675,934 670,970 704,975 708,939","c":[689,955],"s":"y"},{"p":"710,939 707,968 758,975 761,946","c":[734,957],"s":"g"},{"p":"259,940 254,982 319,991 324,948","c":[289,965],"s":"y"},{"p":"189,941 184,981 251,989 256,949","c":[220,965],"s":"y"},{"p":"499,955 490,1016 525,1021 533,960","c":[512,988],"s":"y"},{"p":"327,961 324,991 381,997 384,967","c":[354,979],"s":"y"},{"p":"535,961 522,1058 552,1063 565,965","c":[544,1012],"s":"g"},{"p":"604,964 599,1002 625,1006 631,968","c":[615,985],"s":"y"},{"p":"395,965 388,1024 450,1032 457,973","c":[422,998],"s":"y"},{"p":"633,967 628,999 663,1004 668,972","c":[648,986],"s":"y"},{"p":"706,970 701,1007 752,1013 757,977","c":[729,992],"s":"g"},{"p":"669,972 665,1003 688,1006 693,975","c":[679,989],"s":"g"},{"p":"253,984 250,1008 281,1012 283,988","c":[267,998],"s":"r"},{"p":"323,993 313,1076 369,1083 380,999","c":[346,1038],"s":"g"},{"p":"628,1001 623,1038 658,1043 663,1006","c":[643,1022],"s":"g"},{"p":"562,1002 534,1196 568,1201 596,1006","c":[565,1101],"s":"r"},{"p":"180,1005 175,1049 242,1058 248,1012","c":[212,1031],"s":"g"},{"p":"665,1005 658,1057 691,1062 698,1009","c":[678,1033],"s":"g"},{"p":"701,1009 694,1056 744,1063 751,1016","c":[722,1036],"s":"y"},{"p":"250,1010 247,1032 277,1035 279,1014","c":[263,1023],"s":"r"},{"p":"490,1018 481,1077 516,1082 524,1023","c":[503,1050],"s":"g"},{"p":"383,1025 379,1060 409,1063 413,1029","c":[396,1044],"s":"g"},{"p":"415,1030 411,1062 439,1065 442,1033","c":[427,1048],"s":"g"},{"p":"594,1030 582,1119 609,1122 621,1033","c":[602,1076],"s":"r"},{"p":"247,1034 244,1058 274,1061 276,1037","c":[260,1048],"s":"r"},{"p":"622,1039 612,1112 647,1117 657,1044","c":[634,1078],"s":"g"},{"p":"199,1054 194,1096 236,1101 242,1060","c":[218,1078],"s":"y"},{"p":"694,1057 685,1115 736,1122 744,1064","c":[715,1090],"s":"r"},{"p":"244,1059 239,1100 304,1108 309,1067","c":[274,1084],"s":"g"},{"p":"657,1059 644,1149 678,1153 691,1064","c":[667,1106],"s":"r"},{"p":"521,1060 502,1188 533,1192 551,1064","c":[527,1126],"s":"g"},{"p":"411,1064 408,1089 435,1092 438,1067","c":[423,1078],"s":"r"},{"p":"309,1079 307,1101 366,1108 369,1085","c":[338,1093],"s":"g"},{"p":"481,1079 471,1155 505,1159 515,1084","c":[493,1119],"s":"y"},{"p":"371,1086 352,1229 387,1233 406,1090","c":[379,1160],"s":"r"},{"p":"407,1091 405,1115 432,1117 435,1094","c":[420,1104],"s":"g"},{"p":"189,1097 183,1143 230,1149 236,1103","c":[210,1123],"s":"r"},{"p":"306,1103 303,1131 362,1138 365,1109","c":[334,1120],"s":"r"},{"p":"611,1114 603,1171 638,1176 646,1119","c":[624,1145],"s":"g"},{"p":"404,1116 401,1144 428,1147 431,1119","c":[416,1132],"s":"g"},{"p":"581,1120 579,1140 605,1144 608,1124","c":[593,1132],"s":"g"},{"p":"235,1121 232,1151 297,1159 301,1129","c":[266,1140],"s":"g"},{"p":"302,1133 301,1156 359,1163 362,1140","c":[331,1148],"s":"g"},{"p":"578,1142 574,1171 601,1175 605,1146","c":[590,1158],"s":"g"},{"p":"182,1145 176,1195 224,1201 230,1150","c":[203,1173],"s":"g"},{"p":"644,1151 638,1192 672,1197 677,1155","c":[658,1174],"s":"g"},{"p":"232,1152 228,1180 270,1185 272,1157","c":[250,1169],"s":"r"},{"p":"470,1156 464,1200 498,1205 504,1161","c":[484,1180],"s":"r"},{"p":"574,1173 569,1210 595,1213 600,1177","c":[584,1193],"s":"g"},{"p":"603,1173 597,1214 632,1219 638,1178","c":[618,1196],"s":"r"},{"p":"228,1182 221,1230 254,1234 259,1186","c":[240,1208],"s":"y"},{"p":"261,1186 255,1234 287,1238 293,1190","c":[274,1212],"s":"g"},{"p":"502,1190 498,1217 529,1222 532,1194","c":[515,1206],"s":"r"},{"p":"295,1191 289,1234 349,1241 354,1198","c":[322,1216],"s":"r"},{"p":"637,1194 634,1219 668,1223 671,1198","c":[652,1208],"s":"r"},{"p":"179,1197 176,1224 220,1229 223,1202","c":[200,1213],"s":"y"},{"p":"534,1198 531,1222 564,1226 568,1202","c":[549,1212],"s":"y"},{"p":"463,1202 460,1228 494,1233 497,1206","c":[479,1217],"s":"r"},{"p":"223,676 291,685 287,713 220,708","c":[255,695],"s":"r"},{"p":"293,684 357,691 353,717 289,712","c":[323,701],"s":"r"},{"p":"219,711 286,719 282,751 214,745","c":[250,731],"s":"g"},{"p":"288,716 353,723 349,747 284,742","c":[318,732],"s":"r"},{"p":"213,748 281,757 276,797 209,790","c":[245,773],"s":"g"},{"p":"283,745 348,752 342,813 277,805","c":[313,779],"s":"y"},{"p":"219,514 247,514 246,604 218,603","c":[233,559],"s":"r"},{"p":"249,515 282,516 281,605 248,604","c":[265,560],"s":"g"},{"p":"284,523 321,523 320,606 283,605","c":[302,564],"s":"r"},{"p":"323,548 338,548 337,606 322,605","c":[330,577],"s":"r"},{"p":"340,548 376,549 375,607 339,606","c":[358,578],"s":"g"},{"p":"378,549 414,549 413,607 377,606","c":[396,578],"s":"y"},{"p":"454,531 504,532 503,598 453,596","c":[479,564],"s":"r"},{"p":"362,679 421,685 411,764 354,757","c":[387,721],"s":"y"}],"spots":[0,98,173]};
+const info=[
+ ['Northeast Section','Plots beside the north-eastern walkway.','NE'],
+ ['Central Section','Plots next to the main crossing of the two inner paths.','Center'],
+ ['Southeast Section','Rows along the south-eastern walkway.','SE']];
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map'),panel=document.getElementById('panel'),back=document.getElementById('back');
+const HOME=[90,20,910,1310];let view=HOME.slice(),raf,current=null;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const shapes=D.blocks.map(b=>el('polygon',{points:b.p,class:'blk '+b.s},document.getElementById('blocks')));
+D.spots.forEach((i,n)=>{const b=D.blocks[i],g=el('g',{class:'spot',tabindex:0,role:'button','aria-label':'Open '+info[n][0]},document.getElementById('spots'));
+ el('circle',{cx:b.c[0],cy:b.c[1],r:14,class:'ring'},g);el('circle',{cx:b.c[0],cy:b.c[1],r:46,fill:'transparent'},g);
+ el('polygon',{points:b.p},g);el('text',{x:b.c[0],y:b.c[1]-52,class:'tag'},g).textContent=info[n][2];
+ g.onclick=()=>open(n);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n)}}});
+function fly(to){cancelAnimationFrame(raf);const from=view.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?1:900;
+ (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/dur)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  view=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',view.join(' '));if(k<1)raf=requestAnimationFrame(step)})(t0)}
+function countUp(node,end){const t0=performance.now();(function s(t){const k=Math.min(1,Math.max(0,(t-t0)/900));node.textContent=Math.round(end*k);if(k<1)requestAnimationFrame(s)})(t0)}
+function open(n){current=n;const c=D.blocks[D.spots[n]].c,R=135,count={r:0,y:0,g:0};
+ shapes.forEach((s,i)=>{const d=Math.hypot(D.blocks[i].c[0]-c[0],D.blocks[i].c[1]-c[1]),inside=d<R;s.classList.remove('in');
+  if(inside){count[D.blocks[i].s]++;s.getBoundingClientRect();s.style.animationDelay=(.5+d/300)+'s';s.classList.add('in')}});
+ svg.classList.add('dim');back.style.display='block';
+ const W=340,box=svg.getBoundingClientRect(),wide=box.width>=700,panelPx=wide?360:0,vw=Math.max(200,box.width-panelPx),scale=Math.min(vw/W,box.height/W);
+ const vbW=box.width/scale,vbH=box.height/scale;
+ fly([c[0]-vw/scale/2,c[1]-vbH/2,vbW,vbH]);
+ const total=count.r+count.y+count.g;
+ panel.classList.remove('open');void panel.offsetWidth;
+ const row=(label,col,k)=>`<div class="row"><span>${label}</span><strong data-n="${count[k]}">0</strong><div class="bar"><b style="background:${col}" data-w="${total?count[k]/total*100:0}"></b></div></div>`;
+ panel.innerHTML=`<h2>${info[n][0]}</h2><p>${info[n][1]}</p>
+ <button type="button" class="photo" aria-label="Enlarge photo"><img src="${M[n].img}" alt="${M[n].alt}"><span class="hint">Tap to enlarge and get the QR code</span></button>
+ <div>${row('Occupied','#e0524d','r')}${row('Reserved, not yet offered','#b6bbc6','g')}${row('Reserved, upcoming activity','#f4c430','y')}</div>
+ <p class="note">${total} plots counted around this spot. Green ground means available; see the summary table for the estimate.</p>
+ <button type="button" class="close">Close</button>`;
+ panel.querySelector('button.close').onclick=close;
+ panel.querySelector('button.photo').onclick=()=>enlarge(n);
+ panel.classList.add('open');
+ setTimeout(()=>{panel.querySelectorAll('[data-n]').forEach(x=>countUp(x,+x.dataset.n));panel.querySelectorAll('[data-w]').forEach(x=>x.style.width=x.dataset.w+'%')},250)}
+function close(){current=null;panel.classList.remove('open');svg.classList.remove('dim');shapes.forEach(s=>s.classList.remove('in'));back.style.display='none';fly(HOME)}
+const AVAIL=95;
+(function(){const k=s=>D.blocks.filter(b=>b.s===s).length,rows=[['Available','#a9eac2',AVAIL,'≈ '],['Occupied','#e0524d',k('r'),''],['Reserved, not yet offered','#b6bbc6',k('g'),''],['Reserved, upcoming activity','#f4c430',k('y'),'']];
+ const total=rows.reduce((s,r)=>s+r[2],0);
+ document.getElementById('sum').innerHTML=rows.map(r=>`<tr><td><i style="background:${r[1]}"></i>${r[0]}</td><td>${r[3]}${r[2]}</td><td>${Math.round(r[2]/total*100)}%</td></tr>`).join('')+`<tr><td>Total</td><td>≈ ${total}</td><td>100%</td></tr>`})();
+(function(){const FREE={NW:32,NE:39,SW:14,SE:10},Q=Object.keys(FREE),
+ where=b=>(b.c[1]<652+(b.c[0]-220)*.065?'N':'S')+(b.c[0]<598-(b.c[1]-100)*.14?'W':'E');
+ const rows=[['Available','#a9eac2',null],['Occupied','#e0524d','r'],['Reserved, not yet offered','#b6bbc6','g'],['Reserved, upcoming activity','#f4c430','y']]
+  .map(([l,c,k])=>[l,c,Q.map(q=>k?D.blocks.filter(b=>b.s===k&&where(b)===q).length:FREE[q]),k?'':'≈ ']);
+ document.getElementById('quad').innerHTML=rows.map(([l,c,v,p])=>`<tr><td><i style="background:${c}"></i>${l}</td>${v.map(x=>`<td>${p}${x}</td>`).join('')}</tr>`).join('')
+  +`<tr><td>Total</td>${Q.map((q,i)=>`<td>≈ ${rows.reduce((s,r)=>s+r[2][i],0)}</td>`).join('')}</tr>`})();
+if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed');
+fetch('/api/public/counts').then(r=>r.ok?r.json():Promise.reject()).then(({data})=>{
+ const Q=['NW','NE','SW','SE'],rows=[['Available','#a9eac2',r=>r.status==='available'],['Occupied','#e0524d',r=>r.status==='occupied'],
+  ['Reserved, not yet offered','#b6bbc6',r=>r.status==='reserved'&&r.reserve_type!=='upcoming'],['Reserved, upcoming activity','#f4c430',r=>r.status==='reserved'&&r.reserve_type==='upcoming']];
+ const sum=list=>list.reduce((s,r)=>s+r.n,0),total=sum(data),cell=(c,l)=>`<td><i style="background:${c}"></i>${l}</td>`;
+ if(!total)return;
+ document.getElementById('sum').innerHTML=rows.map(([l,c,f])=>{const n=sum(data.filter(f));return `<tr>${cell(c,l)}<td>${n}</td><td>${Math.round(n/total*100)}%</td></tr>`}).join('')+`<tr><td>Total</td><td>${total}</td><td>100%</td></tr>`;
+ document.getElementById('quad').innerHTML=rows.map(([l,c,f])=>`<tr>${cell(c,l)}${Q.map(q=>`<td>${sum(data.filter(r=>r.section===q&&f(r)))}</td>`).join('')}</tr>`).join('')+`<tr><td>Total</td>${Q.map(q=>`<td>${sum(data.filter(r=>r.section===q))}</td>`).join('')}</tr>`;
+ document.getElementById('src').textContent='Current figures from the plot records.';
+}).catch(()=>{});
+back.onclick=close;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(memorial.classList.contains('open'))memorial.querySelector('.x').click();else if(light.classList.contains('open'))light.classList.remove('open');else if(current!==null)close()});
+const light=document.getElementById('light'),memorial=document.getElementById('memorial');
+function enlarge(n){const m=M[n];
+ light.innerHTML=`<button type="button" class="x">Close</button><div class="wrap"><div class="zoom"><img src="${m.img}" alt="${m.alt}"></div>
+ <div class="qr"><img src="${m.qr}" alt="QR code for ${m.code}"><p><strong>${m.code}</strong><br>${info[n][0]}</p><p class="note">Scan with your phone camera to read the tribute.</p><button type="button" class="see">Preview the phone page</button></div></div>`;
+ light.classList.add('open');
+ const z=light.querySelector('.zoom'),i=z.firstElementChild;
+ const aim=e=>{const r=z.getBoundingClientRect();i.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`};
+ z.onclick=e=>{aim(e);z.classList.toggle('big')};z.onpointermove=e=>{if(z.classList.contains('big'))aim(e)};
+ light.querySelector('.x').onclick=()=>light.classList.remove('open');
+ light.querySelector('.see').onclick=()=>{location.hash=m.code};
+ light.querySelector('.x').focus()}
+function tribute(m){
+ if(m.kind==='niche')return{name:'Kevin F. Thompson',years:'1975 – 2019',tag:'Made-up sample story, for demonstration only.',
+  h:'Kevin grew up in Portland, studied to be a carpenter and ran a small workshop for twenty years. He was known for repairing things for neighbors and never asking for payment.',
+  e:'He listened more than he spoke, and when he did speak it was worth hearing. Our table is quieter without him.',
+  t:'“Forever in our hearts.” From his family.'};
+ return{name:'Name of the person',years:'Birth year – year of passing',tag:'Placeholder. The family supplies the real words.',
+  h:'Where they were born and lived, their work, their family and the things they loved.',
+  e:'A few paragraphs read or written by someone close to them.',t:'Short messages from family and friends.'}}
+function route(){const n=M.findIndex(m=>'#'+m.code===location.hash);
+ if(n<0){memorial.classList.remove('open');return}
+ const m=M[n],s=tribute(m);
+ memorial.innerHTML=`<button type="button" class="x">Back to map</button><div class="card"><img src="${m.img}" alt="${m.alt}"><h2>${s.name}</h2><p>${s.years}</p><p class="note">${m.code} · ${info[n][0]} · ${s.tag}</p><h3>Life story</h3><p>${s.h}</p><h3>Eulogy</h3><p>${s.e}</p><h3>Tributes</h3><p>${s.t}</p></div>`;
+ memorial.classList.add('open');memorial.scrollTop=0;
+ memorial.querySelector('.x').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()}}
+addEventListener('hashchange',route);route();
+
+</script></body></html>

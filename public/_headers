@@ -2,3 +2,8 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+
+# The admin Cemetery Map page shows this one page inside a frame on the same site.
+/geo-map/*
+  ! X-Frame-Options
+  X-Frame-Options: SAMEORIGIN
