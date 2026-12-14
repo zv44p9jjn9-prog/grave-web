@@ -1,19 +1,32 @@
 // Small API for the prototype: sign-in plus table access on Cloudflare D1.
 import schema from '../db/schema.sql'
 import sampleData from '../db/sample-data.sql'
+import upgrade2 from '../db/upgrade-2.sql'
 
-// Creates the tables and demo records the first time the app is used, so there is no SQL to run by hand.
+// Creates and upgrades the tables the first time the app is used, so there is no SQL to run by hand.
 let ready = false
+const hasTable = async (env, name) =>
+  Boolean(await env.DB.prepare('select 1 from sqlite_master where name = ?').bind(name).first())
+
+async function runScript(env, script) {
+  const statements = script
+    .replace(/^\s*--.*$/gm, '')
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  await env.DB.batch(statements.map((s) => env.DB.prepare(s)))
+}
+
 async function prepareDatabase(env) {
   if (ready) return
-  const exists = await env.DB.prepare("select 1 from sqlite_master where name = 'user_management'").first()
-  if (!exists) {
-    const statements = `${schema}\n${sampleData}`
-      .replace(/^\s*--.*$/gm, '')
-      .split(';')
-      .map((s) => s.trim())
-      .filter(Boolean)
-    await env.DB.batch(statements.map((s) => env.DB.prepare(s)))
+  if (!(await hasTable(env, 'user_management'))) await runScript(env, `${schema}\n${sampleData}`)
+  if (!(await hasTable(env, 'saved_memorials'))) {
+    try {
+      await runScript(env, upgrade2)
+    } catch (e) {
+      // Another request may have finished the upgrade first.
+      if (!(await hasTable(env, 'saved_memorials'))) throw e
+    }
   }
   ready = true
 }
@@ -25,12 +38,13 @@ const HASH_ROUNDS = 20000
 // Only these tables and columns can be reached from the browser.
 const TABLES = {
   user_management: 'id full_name email role status is_admin_applicant email_verified phone avatar_color notify_new_feedback last_active created_at',
-  grave_management: 'id plot_no section occupant birth_date death_date burial_date epitaph status latitude longitude created_at',
+  grave_management: 'id plot_no section occupant birth_date death_date burial_date epitaph status reserve_type latitude longitude created_at',
   qr_management: 'id qr_id linked_plot link status scan_count created_at',
   feedback_management: 'id name email message rating status created_at',
   announcement_management: 'id title body category starts_on ends_on pinned status author created_at',
   activity_log: 'id user_id action description actor_name created_at',
   cemetery_info: 'id name tagline address contact_email contact_phone office_hours visitor_note',
+  saved_memorials: 'id user_id grave_id created_at',
 }
 const ACTIONS = {
   user_management: ['select', 'update'],
@@ -38,6 +52,15 @@ const ACTIONS = {
   feedback_management: ['select', 'update', 'delete'],
 }
 const USER_EDITABLE = ['full_name', 'phone', 'avatar_color', 'notify_new_feedback', 'last_active', 'role', 'status']
+// An approved visitor (the mobile app) can only do these, and only on their own or public rows.
+const VISITOR_ACTIONS = {
+  user_management: ['select', 'update'],
+  grave_management: ['select'],
+  qr_management: ['select'],
+  saved_memorials: ['select', 'insert', 'delete'],
+  feedback_management: ['insert'],
+}
+const VISITOR_EDITABLE = ['full_name', 'phone', 'last_active']
 const BOOLEANS = ['is_admin_applicant', 'email_verified', 'notify_new_feedback', 'pinned']
 
 class ApiError extends Error {
@@ -94,14 +117,19 @@ async function auth(action, body, request, env) {
   if (action === 'signup') {
     if (!email.includes('@')) throw new ApiError('Enter a valid email address.')
     checkPassword(body.password)
-    // The very first account becomes the active administrator; later ones wait for approval.
+    // The first web sign-up becomes the active administrator; later ones wait for approval.
+    // Sign-ups from the mobile app are visitors and can never become administrators by themselves.
+    const visitor = body.visitor === true ? 1 : 0
+    const first = 'not exists (select 1 from user_management where is_admin_applicant = 1)'
     try {
       await env.DB.prepare(
-        `insert into user_management (id, full_name, email, password_hash, role, status)
+        `insert into user_management (id, full_name, email, password_hash, role, status, is_admin_applicant)
          select ?, ?, ?, ?,
-           case when exists (select 1 from user_management) then 'user' else 'admin' end,
-           case when exists (select 1 from user_management) then 'pending' else 'active' end`
-      ).bind(crypto.randomUUID(), String(body.full_name || '').trim(), email, await hashPassword(body.password)).run()
+           case when ? = 0 and ${first} then 'admin' else 'user' end,
+           case when ? = 0 and ${first} then 'active' else 'pending' end,
+           case when ? = 0 then 1 else 0 end`
+      ).bind(crypto.randomUUID(), String(body.full_name || '').trim().slice(0, 120), email, await hashPassword(body.password),
+        visitor, visitor, visitor).run()
     } catch (e) {
       if (String(e).includes('UNIQUE')) throw new ApiError('That email is already registered.')
       throw e
@@ -134,6 +162,21 @@ async function auth(action, body, request, env) {
 }
 
 const isAdmin = (u) => u.role === 'admin' && u.status === 'active'
+const isVisitor = (u) => u.role === 'user' && u.status === 'active'
+const text = (v, max) => (v == null ? null : String(v).slice(0, max))
+
+// Visitors cannot choose who a new row belongs to.
+async function visitorRow(table, row, user, env) {
+  if (table === 'feedback_management') {
+    const rating = Number(row.rating)
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ApiError('Choose a rating from 1 to 5.')
+    return { name: user.full_name, email: user.email, message: text(row.message, 2000), rating }
+  }
+  const grave = await env.DB.prepare("select id from grave_management where id = ? and status = 'occupied'")
+    .bind(Number(row.grave_id)).first()
+  if (!grave) throw new ApiError('Memorial not found', 404)
+  return { user_id: user.id, grave_id: grave.id }
+}
 const value = (v) => (typeof v === 'boolean' ? Number(v) : v === undefined ? null : v)
 
 function output(row) {
@@ -152,15 +195,22 @@ async function query(q, user, env) {
     return c
   }
   if (!['select', 'insert', 'update', 'delete', 'upsert'].includes(action)) throw new ApiError('Unknown action')
-  if (ACTIONS[table] && !ACTIONS[table].includes(action)) throw new ApiError('Not allowed', 403)
+  const admin = isAdmin(user)
+  if (admin) {
+    if (ACTIONS[table] && !ACTIONS[table].includes(action)) throw new ApiError('Not allowed', 403)
+  } else {
+    // Someone not yet approved may only read their own account row (the login check needs it).
+    const allowed = isVisitor(user) ? VISITOR_ACTIONS[table] : table === 'user_management' ? ['select'] : []
+    if (!allowed?.includes(action)) throw new ApiError('Administrators only', 403)
+  }
 
   const where = []
   const params = []
-  if (!isAdmin(user)) {
-    // Someone not yet approved may only read their own account row (the login check needs it).
-    if (table !== 'user_management' || action !== 'select') throw new ApiError('Administrators only', 403)
-    where.push('id = ?')
-    params.push(user.id)
+  if (!admin && action !== 'insert') {
+    const own = { user_management: ['id', user.id], saved_memorials: ['user_id', user.id],
+      grave_management: ['status', 'occupied'], qr_management: ['status', 'active'] }[table]
+    where.push(`${own[0]} = ?`)
+    params.push(own[1])
   }
   for (const [op, col, val] of q.filters || []) {
     if (op === 'eq') where.push(`${column(col)} = ?`)
@@ -190,10 +240,12 @@ async function query(q, user, env) {
     if (q.order) sql += ` order by ${column(q.order.column)} ${q.order.ascending ? 'asc' : 'desc'}, id ${q.order.ascending ? 'asc' : 'desc'}`
     if (q.limit != null) sql += ` limit ${Math.max(0, Math.trunc(Number(q.limit)) || 0)} offset ${Math.max(0, Math.trunc(Number(q.offset)) || 0)}`
     const data = await run(sql, params)
-    if (table === 'qr_management' && String(q.columns).includes('grave_management(')) {
-      const graves = await run('select id, plot_no, occupant from grave_management', [])
+    const link = { qr_management: 'linked_plot', saved_memorials: 'grave_id' }[table]
+    if (link && String(q.columns).includes('grave_management(')) {
+      const only = admin ? '' : " where status = 'occupied'"
+      const graves = await run(`select * from grave_management${only}`, [])
       const byId = new Map(graves.map((g) => [g.id, g]))
-      for (const row of data) row.grave_management = byId.get(row.linked_plot) || null
+      for (const row of data) row.grave_management = byId.get(row[link]) || null
     }
     return { data, count }
   }
@@ -201,7 +253,9 @@ async function query(q, user, env) {
   if (action === 'insert' || action === 'upsert') {
     const data = []
     const rows = Array.isArray(q.values) ? q.values : [q.values]
-    for (const row of rows) {
+    if (!admin && rows.length !== 1) throw new ApiError('One record at a time')
+    for (let row of rows) {
+      if (!admin) row = await visitorRow(table, row, user, env)
       if (table === 'activity_log') row.user_id = user.id
       const keys = Object.keys(row).map(column)
       let sql = `insert into ${table} (${keys.join(', ')}) values (${keys.map(() => '?').join(', ')})`
@@ -218,7 +272,8 @@ async function query(q, user, env) {
 
   if (action === 'update') {
     const keys = Object.keys(q.values).map(column)
-    if (table === 'user_management' && keys.some((k) => !USER_EDITABLE.includes(k))) throw new ApiError('Not allowed', 403)
+    const editable = admin ? USER_EDITABLE : VISITOR_EDITABLE
+    if (table === 'user_management' && keys.some((k) => !editable.includes(k))) throw new ApiError('Not allowed', 403)
     const sql = `update ${table} set ${keys.map((k) => `${k} = ?`).join(', ')}${filter} returning *`
     return { data: await run(sql, [...keys.map((k) => value(q.values[k])), ...params]) }
   }

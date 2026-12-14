@@ -10,6 +10,7 @@ import {
   MdCheck,
 } from 'react-icons/md'
 import { db } from '../lib/db'
+import { withPlotStatus } from '../lib/plots'
 import { formatDate } from '../lib/format'
 import { PageHead, Pill } from '../components/ui'
 import MapView from '../components/MapView'
@@ -19,7 +20,8 @@ const STATUS_CHIPS = [
   ['all', 'All'],
   ['occupied', 'Occupied'],
   ['available', 'Available'],
-  ['reserved', 'Reserved'],
+  ['reserved', 'Not yet offered'],
+  ['upcoming', 'Upcoming'],
 ]
 
 export default function CemeteryMap() {
@@ -42,7 +44,7 @@ export default function CemeteryMap() {
       console.error('Error loading map:', error.message)
       return
     }
-    setGraves(data)
+    setGraves(withPlotStatus(data))
   }
 
   useEffect(() => {
@@ -250,7 +252,8 @@ export default function CemeteryMap() {
             <div><dt>Total plots</dt><dd>{graves.length}</dd></div>
             <div><dt>Occupied</dt><dd>{count('occupied')}</dd></div>
             <div><dt>Available</dt><dd>{count('available')}</dd></div>
-            <div><dt>Reserved</dt><dd>{count('reserved')}</dd></div>
+            <div><dt>Not yet offered</dt><dd>{count('reserved')}</dd></div>
+            <div><dt>Upcoming</dt><dd>{count('upcoming')}</dd></div>
           </dl>
         </aside>
       </div>

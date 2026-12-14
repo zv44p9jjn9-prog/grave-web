@@ -11,6 +11,7 @@ import {
   MdOutlineLayers,
 } from 'react-icons/md'
 import { db } from '../lib/db'
+import { toColumns, withPlotStatus } from '../lib/plots'
 import { formatDate } from '../lib/format'
 import {
   PageHead,
@@ -54,7 +55,7 @@ const toPayload = (v) => ({
   death_date: v.death_date || null,
   burial_date: v.burial_date || null,
   epitaph: v.epitaph.trim() || null,
-  status: v.status,
+  ...toColumns(v.status),
   latitude: v.latitude === '' ? null : Number(v.latitude),
   longitude: v.longitude === '' ? null : Number(v.longitude),
 })
@@ -81,7 +82,7 @@ export default function GraveManagement() {
       console.error('Error fetching graves:', err.message)
       return
     }
-    setGraves(data)
+    setGraves(withPlotStatus(data))
   }
 
   useEffect(() => {
@@ -252,6 +253,8 @@ export default function GraveManagement() {
           icon={<MdOutlineCheckCircle />}
         />
         <StatTile tone="lime" label="Available" value={count('available')} note="Ready for a new record" icon={<MdOutlineLayers />} />
+        <StatTile tone="cream" label="Not yet offered" value={count('reserved')} note="Reserved" icon={<MdOutlineLayers />} />
+        <StatTile tone="white" label="Upcoming activity" value={count('upcoming')} note="Reserved" icon={<MdOutlineLayers />} />
       </StatGrid>
 
       <Panel>
@@ -277,6 +280,8 @@ export default function GraveManagement() {
                   { value: 'all', label: 'Any status' },
                   { value: 'occupied', label: 'Occupied' },
                   { value: 'available', label: 'Available' },
+                  { value: 'reserved', label: 'Reserved, not yet offered' },
+                  { value: 'upcoming', label: 'Reserved, upcoming activity' },
                 ],
               },
             ]}
@@ -398,6 +403,8 @@ export default function GraveManagement() {
               <select id="g-status" value={editing.values.status} onChange={setValue('status')}>
                 <option value="available">Available</option>
                 <option value="occupied">Occupied</option>
+                <option value="reserved">Reserved, not yet offered</option>
+                <option value="upcoming">Reserved, upcoming activity</option>
               </select>
             </Field>
             <Field label="Epitaph" htmlFor="g-epitaph" full>

@@ -317,6 +317,11 @@ export default function UserManagement() {
                         >
                           <MdOutlineEdit /> Manage
                         </button>
+                        {!u.is_admin_applicant && u.status === 'pending' && (
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => updateStatus(u, 'active')} disabled={saving}>
+                            <MdCheck /> Approve
+                          </button>
+                        )}
                         {canApprove(u) && (
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => handleApprove(u)} disabled={saving}>
                             <MdCheck /> Approve
@@ -349,7 +354,7 @@ export default function UserManagement() {
           <b>
             {stats.pending} account{stats.pending === 1 ? '' : 's'} awaiting review.
           </b>{' '}
-          Approving an applicant grants administrator access to burial records.
+          Approving an admin applicant grants full access to burial records. Approving a visitor only lets them use the mobile app.
         </Note>
       )}
 

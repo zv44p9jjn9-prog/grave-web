@@ -20,6 +20,7 @@ import {
 import { db } from '../lib/db'
 import { TABLES } from '../lib/activity'
 import { formatDate, timeAgo, noticeState, dateRange } from '../lib/format'
+import { STATUSES, withPlotStatus } from '../lib/plots'
 import { PageHead, StatGrid, StatTile, Panel, Avatar, Stars } from '../components/ui'
 import MapView from '../components/MapView'
 import './dashboard.css'
@@ -80,7 +81,7 @@ export default function Dashboard() {
 
       setData({
         name: me.data?.full_name || user?.user_metadata?.full_name || '',
-        graves: rows(graves),
+        graves: withPlotStatus(rows(graves)),
         users: rows(users),
         feedback: rows(feedback),
         qr: rows(qr),
@@ -99,7 +100,15 @@ export default function Dashboard() {
   const available = graves.filter((g) => g.status === 'available').length
   const reserved = graves.filter((g) => g.status === 'reserved').length
   const percent = total ? Math.round((occupied / total) * 100) : 0
-  const sectionCount = new Set(graves.map((g) => g.section).filter(Boolean)).size
+  const upcoming = graves.filter((g) => g.status === 'upcoming').length
+  const ORDER = ['NW', 'NE', 'SW', 'SE']
+  const sectionNames = [...new Set(graves.map((g) => g.section).filter(Boolean))].sort(
+    (a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b)
+  )
+  const sectionCount = sectionNames.length
+  const countIn = (status, section) =>
+    graves.filter((g) => g.status === status && (!section || g.section === section)).length
+  const share = (n) => (total ? Math.round((n / total) * 100) : 0)
 
   const ratings = feedback.map((f) => Number(f.rating)).filter((n) => n > 0)
   const average = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null
@@ -144,27 +153,14 @@ export default function Dashboard() {
       </PageHead>
 
       <StatGrid>
-        <StatTile
-          tone="blue"
-          label="Total graves"
-          value={show(total)}
-          note={`${percent}% of plots occupied`}
-          icon={<MdOutlineGridView />}
-        />
-        <StatTile
-          tone="green"
-          label="Occupied"
-          value={show(occupied)}
-          note={`${reserved} reserved · ${available} open`}
-          icon={<MdOutlineCheckCircle />}
-        />
-        <StatTile
-          tone="lime"
-          label="Available"
-          value={show(available)}
-          note="Ready for new burial records"
-          icon={<MdOutlineLayers />}
-        />
+        <StatTile tone="blue" label="Total plots" value={show(total)} note={`Across ${sectionCount} sections`} icon={<MdOutlineGridView />} />
+        <StatTile tone="green" label="Available" value={show(available)} note={`${share(available)}% of all plots`} icon={<MdOutlineLayers />} />
+        <StatTile tone="lime" label="Occupied" value={show(occupied)} note={`${share(occupied)}% of all plots`} icon={<MdOutlineCheckCircle />} />
+        <StatTile tone="cream" label="Not yet offered" value={show(reserved)} note={'Reserved'} icon={<MdOutlineBookmarkBorder />} />
+        <StatTile tone="white" label="Upcoming activity" value={show(upcoming)} note={'Reserved'} icon={<MdOutlineAccessTime />} />
+      </StatGrid>
+
+      <StatGrid>
         <StatTile
           tone="cream"
           label="Registered users"
@@ -210,9 +206,9 @@ export default function Dashboard() {
               onSelect={(g) => navigate(`/graves?q=${encodeURIComponent(g.plot_no)}`)}
             />
             <div className="map-foot">
-              <span className="legend"><i className="dot occupied" /> Occupied</span>
-              <span className="legend"><i className="dot available" /> Available</span>
-              <span className="legend"><i className="dot reserved" /> Reserved</span>
+              {STATUSES.map(([key, label]) => (
+                <span className="legend" key={key}><i className={`dot ${key}`} /> {label}</span>
+              ))}
               <span className="map-tip">Tip: click a plot to manage it</span>
             </div>
           </Panel>
@@ -378,12 +374,25 @@ export default function Dashboard() {
             <div className="occupancy">
               <Donut percent={percent} />
               <dl>
-                <div><dt>Occupied</dt><dd>{occupied}</dd></div>
-                <div><dt>Reserved</dt><dd>{reserved}</dd></div>
-                <div><dt>Available</dt><dd>{available}</dd></div>
+                {STATUSES.map(([key, label]) => (
+                  <div key={key}><dt>{label}</dt><dd>{countIn(key)}</dd></div>
+                ))}
                 <div><dt>Total plots</dt><dd>{total}</dd></div>
               </dl>
             </div>
+            <table className="quad-table">
+              <thead>
+                <tr><th>By section</th>{sectionNames.map((s) => <th key={s}>{s}</th>)}</tr>
+              </thead>
+              <tbody>
+                {STATUSES.map(([key, label]) => (
+                  <tr key={key}>
+                    <td><i className={`dot ${key}`} /> {label}</td>
+                    {sectionNames.map((s) => <td key={s}>{countIn(key, s)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <div className="card-foot">
               <span>Plan new layout</span>
               <Link className="btn btn-soft btn-sm" to="/map">

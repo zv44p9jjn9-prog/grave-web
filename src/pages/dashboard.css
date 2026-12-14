@@ -409,3 +409,10 @@
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 }
+.quad-table { width: calc(100% - 32px); margin: 0 16px 16px; border-collapse: collapse; font-size: 13px; }
+.quad-table th, .quad-table td { padding: 6px; border-bottom: 1px solid var(--sage); text-align: right; }
+.quad-table th:first-child, .quad-table td:first-child { text-align: left; }
+.quad-table .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+/* Room for the five plot tiles on one row. */
+.stat-grid:has(> :nth-child(5)) { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }

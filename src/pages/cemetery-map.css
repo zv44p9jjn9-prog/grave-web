@@ -81,9 +81,10 @@
   border-radius: 50%;
 }
 
-.status-chip.occupied .dot { background: #ff5c34; }
-.status-chip.available .dot { background: #7a9445; }
-.status-chip.reserved .dot { border: 1px solid #89c9c9; background: #89c9c9; }
+.status-chip.occupied .dot { background: #e0524d; }
+.status-chip.available .dot { background: #a9eac2; }
+.status-chip.reserved .dot { background: #b6bbc6; }
+.status-chip.upcoming .dot { background: #f4c430; }
 
 .map-section-select {
   width: 190px;

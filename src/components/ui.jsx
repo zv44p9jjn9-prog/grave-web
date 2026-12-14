@@ -109,14 +109,15 @@ export function FilterForm({ placeholder, selects = [], values, onApply }) {
 
 /* ---------- Status pill ---------- */
 const TONES = {
-  occupied: 'green',
+  occupied: 'red',
   active: 'green',
   published: 'green',
   live: 'green',
   resolved: 'green',
   verified: 'green',
   available: 'lime',
-  reserved: 'cream',
+  reserved: 'gray',
+  upcoming: 'cream',
   pending: 'cream',
   open: 'cream',
   scheduled: 'cream',

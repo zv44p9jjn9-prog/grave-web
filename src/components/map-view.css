@@ -82,18 +82,24 @@
 }
 
 .plot.occupied {
-  background: #ff5c34;
+  background: #e0524d;
   color: #fff;
 }
 
 .plot.available {
-  background: #7a9445;
-  color: #fff;
+  background: #a9eac2;
+  color: var(--navy);
 }
 
 .plot.reserved {
-  border-color: #89c9c9;
-  background: #89c9c9;
+  border-color: #b6bbc6;
+  background: #b6bbc6;
+  color: var(--navy);
+}
+
+.plot.upcoming {
+  border-color: #f4c430;
+  background: #f4c430;
   color: var(--navy);
 }
 
@@ -158,9 +164,10 @@
   border-radius: 3px;
 }
 
-.dot.occupied { background: #ff5c34; }
-.dot.available { background: #7a9445; }
-.dot.reserved { border: 1px solid #89c9c9; background: #89c9c9; }
+.dot.occupied { background: #e0524d; }
+.dot.available { background: #a9eac2; }
+.dot.reserved { background: #b6bbc6; }
+.dot.upcoming { background: #f4c430; }
 
 .map-controls {
   position: absolute;
@@ -189,3 +196,5 @@
 .map-controls button:hover {
   background: var(--sage);
 }
+/* The dashboard map is not draggable, so let it scroll. */
+.mapview:not(.is-interactive) { overflow: auto; }

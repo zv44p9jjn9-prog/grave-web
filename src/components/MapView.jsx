@@ -97,7 +97,8 @@ export default function MapView({
           <div className="map-legend">
             <span><i className="dot occupied" /> Occupied</span>
             <span><i className="dot available" /> Available</span>
-            <span><i className="dot reserved" /> Reserved</span>
+            <span><i className="dot reserved" /> Not yet offered</span>
+            <span><i className="dot upcoming" /> Upcoming</span>
           </div>
         </>
       )}
