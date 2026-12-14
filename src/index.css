@@ -1,0 +1,34 @@
+
+:root {
+  --navy: #1b264c;
+  --ink-soft: #4a5b73;
+  --muted: #59789f;
+  --blue: #3374b4;
+  --blue-dark: #2a63a0;
+  --green: #7a9445;
+  --green-dark: #243c2c;
+  --sage: #e6ebe1;
+  --line: #d3dccb;
+  --cream: #f5f3d8;
+  --lime: #dff478;
+  --orange: #ff5c34;
+  --paper: #faf9f4;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  margin: 0;
+  color: var(--navy);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

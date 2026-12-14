@@ -1,0 +1,112 @@
+.qr-thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.qr-thumb:hover {
+  border-color: var(--blue);
+}
+
+.link-code {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #eef2e6;
+  font-size: 13px;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.qr-big {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--sage);
+}
+
+.qr-big svg {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.qr-info {
+  margin: 16px 0 0;
+}
+
+.qr-info div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--sage);
+  font-size: 14px;
+}
+
+.qr-info dt {
+  color: var(--muted);
+}
+
+.qr-info dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.qr-info .break {
+  max-width: 240px;
+  word-break: break-all;
+  text-align: right;
+}
+
+/* Printable labels */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+
+  .print-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+    padding: 16px;
+    background: #fff;
+  }
+
+  .print-label {
+    padding: 14px;
+    border: 1px dashed #888;
+    text-align: center;
+    break-inside: avoid;
+    color: #000;
+  }
+
+  .print-label p {
+    margin: 4px 0 0;
+    font-size: 12px;
+  }
+
+  .print-label .print-id {
+    font-size: 14px;
+    font-weight: 700;
+  }
+}

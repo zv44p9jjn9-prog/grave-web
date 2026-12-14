@@ -1,0 +1,256 @@
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 20px;
+  align-items: start;
+}
+
+.map-layout .panel {
+  margin-bottom: 0;
+}
+
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 18px 14px;
+}
+
+.map-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 240px;
+  height: 50px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.map-search:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(51, 116, 180, 0.15);
+}
+
+.map-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.status-chip b {
+  font-weight: 700;
+}
+
+.status-chip.on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.status-chip .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.status-chip.occupied .dot { background: #ff5c34; }
+.status-chip.available .dot { background: #7a9445; }
+.status-chip.reserved .dot { border: 1px solid #89c9c9; background: #89c9c9; }
+
+.map-section-select {
+  width: 190px;
+}
+
+.map-section-select select {
+  height: 50px;
+}
+
+.map-stage {
+  padding: 0 18px 18px;
+}
+
+/* Plot details */
+.details-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+}
+
+.details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--sage);
+}
+
+.details-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.details-pin {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 18px;
+  border-radius: 20px;
+  background: var(--sage);
+  font-size: 34px;
+  color: var(--green);
+}
+
+.details-empty h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.details-empty p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.details-body {
+  flex: 1;
+  padding: 22px 24px;
+}
+
+.details-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.details-plot {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.details-list,
+.counts {
+  margin: 0;
+}
+
+.details-list {
+  margin-top: 16px;
+}
+
+.details-list div,
+.counts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--sage);
+  font-size: 15px;
+}
+
+.details-list dt,
+.counts dt {
+  color: var(--muted);
+}
+
+.details-list dd,
+.counts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.details-epitaph {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--cream);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.coords {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px dashed #bfcab4;
+  border-radius: 14px;
+}
+
+.coords-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.coords .btn {
+  margin-top: 12px;
+}
+
+.coords-msg {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.counts {
+  padding: 8px 24px 20px;
+  border-top: 1px solid var(--sage);
+}
+
+@media (max-width: 1280px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .details-panel {
+    min-height: 0;
+  }
+}

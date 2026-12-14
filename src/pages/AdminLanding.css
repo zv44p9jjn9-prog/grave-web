@@ -1,0 +1,593 @@
+/* If your project already loads these fonts, you can delete this line */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&display=swap');
+
+.al {
+  --al-cream: #f7f6f1;
+  --al-navy: #1b264c;
+  --al-green: #6f8a3a;
+  --al-green-dark: #4f6b2a;
+  --al-blue: #2f6fb3;
+  --al-gold: #8a6d12;
+  --al-muted: #667589;
+  --al-sage: #edf0e6;
+  --al-line: #e3e6dc;
+  --al-lime: #e8f58f;
+  --al-footer: #1a2650;
+  --al-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --al-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --al-gutter: clamp(20px, 3vw, 36px);
+
+  min-height: 100vh;
+  background-color: var(--al-cream);
+  background-image: url('../assets/background(vertical).webp');
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-attachment: scroll;
+  font-family: var(--al-body);
+  color: var(--al-navy);
+}
+
+.al *,
+.al *::before,
+.al *::after {
+  box-sizing: border-box;
+}
+
+.al a {
+  color: inherit;
+}
+
+.al a:focus-visible,
+.al .al-btn:focus-visible {
+  outline: 2px solid var(--al-blue);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ---------- Header ---------- */
+.al-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid var(--al-line);
+}
+
+.al-header-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  height: 90px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 var(--al-gutter);
+}
+
+.al-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  justify-self: start;
+  text-decoration: none;
+}
+
+.al-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--al-blue);
+  color: #fff;
+  box-shadow: 0 10px 20px -8px rgba(47, 111, 179, 0.7);
+}
+
+.al-brand-mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.al-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.al-brand-name {
+  font-family: var(--al-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  color: var(--al-navy);
+}
+
+.al-brand-sub {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--al-muted);
+}
+
+.al-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.al-nav-link {
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--al-muted);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.al-nav-link:hover {
+  color: var(--al-navy);
+}
+
+.al-nav-link.is-active {
+  background: var(--al-sage);
+  font-weight: 600;
+  color: var(--al-navy);
+}
+
+.al-header-cta {
+  justify-self: end;
+}
+
+/* ---------- Buttons ---------- */
+.al-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: var(--al-body);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.al-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.al-btn-primary {
+  background: var(--al-green);
+  color: #fff;
+  box-shadow: 0 10px 20px -8px rgba(111, 138, 58, 0.65);
+}
+
+.al-btn-primary:hover {
+  background: var(--al-green-dark);
+}
+
+.al-btn-ghost {
+  background: #fff;
+  border-color: var(--al-line);
+  color: var(--al-navy);
+}
+
+.al-btn-ghost:hover {
+  border-color: #c9cfbf;
+}
+
+/* ---------- Hero ---------- */
+.al-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 88px) var(--al-gutter);
+  scroll-margin-top: 90px;
+}
+
+.al-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--al-green-dark);
+}
+
+.al-eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+.al-title {
+  margin: 22px 0 0;
+  font-family: var(--al-display);
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--al-navy);
+}
+
+.al-title em {
+  display: block;
+  font-style: italic;
+  color: var(--al-green-dark);
+}
+
+.al-lead {
+  max-width: 52ch;
+  margin: 26px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--al-muted);
+}
+
+.al-lead strong {
+  font-weight: 700;
+  color: #4a5668;
+}
+
+.al-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+/* Hero scene */
+.al-scene {
+  position: relative;
+  aspect-ratio: 1.18;
+  overflow: hidden;
+  border: 1px solid rgba(27, 38, 76, 0.08);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(232, 245, 143, 0.85) 0, rgba(232, 245, 143, 0) 38%),
+    linear-gradient(180deg, #f4f8ef 0%, #e6eee2 60%, #d8e4dc 100%);
+  box-shadow: 0 30px 60px -24px rgba(27, 38, 76, 0.25);
+}
+
+.al-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(27, 38, 76, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27, 38, 76, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.al-sun {
+  position: absolute;
+  top: 9%;
+  right: 6%;
+  width: clamp(56px, 9vw, 110px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(232, 245, 143, 0.9);
+  box-shadow: 0 0 0 clamp(10px, 1.6vw, 18px) rgba(168, 196, 130, 0.35);
+}
+
+.al-hill {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  border-radius: 50%;
+}
+
+.al-hill-a {
+  bottom: -38%;
+  height: 62%;
+  background: rgba(190, 210, 192, 0.6);
+}
+
+.al-hill-b {
+  bottom: -52%;
+  height: 62%;
+  background: rgba(168, 196, 190, 0.45);
+}
+
+.al-map {
+  position: absolute;
+  top: 13%;
+  left: 7%;
+  width: 86%;
+  height: 58%;
+  object-fit: cover;
+  border: 6px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  box-shadow: 0 18px 36px -18px rgba(27, 38, 76, 0.4);
+}
+
+.al-scene-card {
+  position: absolute;
+  left: 5%;
+  bottom: 6%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 14px 30px -12px rgba(27, 38, 76, 0.25);
+}
+
+.al-scene-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--al-navy);
+}
+
+.al-scene-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--al-muted);
+}
+
+.al-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--al-line);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--al-green-dark);
+}
+
+.al-pill svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Sections ---------- */
+.al-section {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(36px, 6vw, 68px) var(--al-gutter);
+  scroll-margin-top: 90px;
+}
+
+.al-section h2 {
+  margin: 0;
+  font-family: var(--al-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--al-navy);
+}
+
+.al-section-sub {
+  margin: 8px 0 28px;
+  font-size: 1rem;
+  color: var(--al-muted);
+}
+
+.al-panel {
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--al-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(27, 38, 76, 0.04);
+}
+
+.al-grid {
+  display: grid;
+  gap: 40px 64px;
+}
+
+.al-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.al-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 48px;
+}
+
+.al-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--al-sage);
+}
+
+.al-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.al-icon.tone-green { color: var(--al-green-dark); }
+.al-icon.tone-blue { color: var(--al-blue); }
+.al-icon.tone-gold { color: var(--al-gold); }
+
+.al-item h3 {
+  margin: 18px 0 8px;
+  font-family: var(--al-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--al-navy);
+}
+
+.al-item p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--al-muted);
+}
+
+.al-item p a {
+  color: var(--al-blue);
+  text-decoration: none;
+}
+
+.al-item p a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Footer ---------- */
+.al-footer {
+  margin-top: clamp(24px, 4vw, 48px);
+  background: var(--al-footer);
+  color: #b9c2dc;
+}
+
+.al-footer-inner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 48px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 56px var(--al-gutter) 40px;
+}
+
+.al-footer-logo {
+  display: block;
+  width: min(100%, clamp(320px, 32vw, 420px));
+  height: clamp(132px, 11vw, 168px);
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  filter: brightness(0) invert(1);
+}
+
+.al-footer-about p {
+  max-width: 44ch;
+  margin: 22px 0 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.al-footer-about .al-tagline {
+  margin-top: 18px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.al-footer h4 {
+  margin: 0 0 16px;
+  font-family: var(--al-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.al-footer-links {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.al-footer-links a {
+  text-decoration: none;
+}
+
+.al-footer-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.al-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px var(--al-gutter) 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13.5px;
+  color: #8f9abb;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .al-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .al-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .al-footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 760px) {
+  .al-header-inner {
+    display: flex;
+    justify-content: space-between;
+    height: 76px;
+  }
+
+  .al-nav {
+    display: none;
+  }
+
+  .al-brand-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .al-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .al-scene {
+    aspect-ratio: auto;
+    min-height: 400px;
+  }
+
+  .al-map {
+    width: 86%;
+  }
+
+  .al-actions .al-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-nav-link,
+  .al-btn {
+    transition: none;
+  }
+}
+/* Panel behind the headline so it stays readable over the sky artwork */
+.al-hero-copy {
+  background: rgba(255, 255, 255, 0.94);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 24px;
+}

@@ -1,0 +1,249 @@
+.dash-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.dash-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* ---------- Blue header ---------- */
+.dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 98px;
+  padding: 0 36px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #3374b4 0%, #2a63a0 100%);
+  box-shadow: 0 4px 14px rgba(27, 38, 76, 0.18);
+  color: #fff;
+}
+
+.dash-header::after {
+  content: '';
+  position: absolute;
+  top: -150px;
+  right: 340px;
+  width: 270px;
+  height: 270px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.dash-menu-btn,
+.dash-icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 25px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dash-menu-btn:hover,
+.dash-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.dash-menu-btn:focus-visible,
+.dash-icon-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.dash-header-text {
+  min-width: 0;
+}
+
+.dash-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.dash-header-title {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.dash-header-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.dash-date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dash-date svg {
+  font-size: 20px;
+}
+
+.dash-date-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dash-notify-dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 2px #3374b4;
+}
+
+.dash-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ---------- Welcome notice ---------- */
+.welcome-toast {
+  position: fixed;
+  top: 114px;
+  right: 32px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 16px 20px;
+  border-left: 4px solid var(--green);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(27, 38, 76, 0.22);
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.welcome-toast > svg {
+  font-size: 22px;
+  color: var(--green);
+}
+
+.welcome-toast button {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* ---------- Content + footer ---------- */
+.dash-content {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 36px 8px;
+}
+
+.dash-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 22px 36px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(27, 38, 76, 0.08);
+  font-size: 14px;
+  color: #6f7f92;
+}
+
+@media (max-width: 900px) {
+  .dash-header {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .dash-header::after {
+    display: none;
+  }
+
+  .dash-header-title {
+    font-size: 24px;
+  }
+
+  .dash-content {
+    padding: 20px 16px 8px;
+  }
+
+  .dash-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 16px;
+  }
+
+  .welcome-toast {
+    right: 12px;
+    left: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dash-date {
+    display: none;
+  }
+}

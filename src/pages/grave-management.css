@@ -1,0 +1,45 @@
+.plot-no {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.section-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.section-letter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sage);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.data-table td.date-cell {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.data-table td.epitaph-cell {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
